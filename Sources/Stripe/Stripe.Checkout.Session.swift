@@ -30,7 +30,7 @@ extension Stripe.Checkout {
         // swift-linter:disable:next compound identifier
         // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
         public var totalDetails: Totals?
-        public var currency: ISO.`4217`.Code?
+        public var currency: Stripe.Currency?
         public var subscription: Stripe.Expandable<Stripe.Subscription>?
         @Absent([])
         public var customFields: [Field]
@@ -50,7 +50,7 @@ extension Stripe.Checkout {
             customerDetails: Details? = nil,
             amountTotal: Int64? = nil,
             totalDetails: Totals? = nil,
-            currency: ISO.`4217`.Code? = nil,
+            currency: Stripe.Currency? = nil,
             subscription: Stripe.Expandable<Stripe.Subscription>? = nil,
             customFields: [Field] = []
         ) {

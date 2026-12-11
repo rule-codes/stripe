@@ -6,7 +6,7 @@ extension Stripe {
     @frozen public struct Invoice: JSON.Coded, Hashable, Sendable, Identifiable {
         public var id: Stripe.Identifier<Invoice>
         public var amountPaid: Int64
-        public var currency: ISO.`4217`.Code
+        public var currency: Stripe.Currency
         public var totalExcludingTax: Int64?
         public var subscription: Stripe.Expandable<Stripe.Subscription>?
         public var parent: Parent?
@@ -17,7 +17,7 @@ extension Stripe {
         public init(
             id: Stripe.Identifier<Invoice>,
             amountPaid: Int64,
-            currency: ISO.`4217`.Code,
+            currency: Stripe.Currency,
             totalExcludingTax: Int64? = nil,
             subscription: Stripe.Expandable<Stripe.Subscription>? = nil,
             parent: Parent? = nil,

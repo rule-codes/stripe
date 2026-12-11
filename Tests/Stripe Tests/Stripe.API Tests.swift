@@ -49,7 +49,7 @@ extension Stripe.API.Test.Unit {
         #expect(
             text(request.content)
                 == "mode=payment&success_url=https%3A%2F%2Fexample.com%2Fthanks&cancel_url=https%3A%2F%2Fexample.com%2Fleft"
-                + "&line_items%5B0%5D%5Bprice_data%5D%5Bcurrency%5D=EUR&line_items%5B0%5D%5Bprice_data%5D%5Bunit_amount%5D=1500"
+                + "&line_items%5B0%5D%5Bprice_data%5D%5Bcurrency%5D=eur&line_items%5B0%5D%5Bprice_data%5D%5Bunit_amount%5D=1500"
                 + "&line_items%5B0%5D%5Bprice_data%5D%5Bproduct_data%5D%5Bname%5D=Licence&line_items%5B0%5D%5Bquantity%5D=1"
                 + "&metadata%5Border%5D=7"
         )

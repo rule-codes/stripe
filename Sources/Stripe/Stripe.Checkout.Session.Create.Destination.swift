@@ -18,6 +18,10 @@ extension Stripe.Checkout.Session.Create.Destination {
         self.init(rawValue: address.value)
     }
 
+    public init(sessionAfter address: IETF.RFC.`3986`.URI) {
+        self.init(rawValue: address.value + Self.placeholder)
+    }
+
     public init(_ address: IETF.RFC.`3986`.URI, session parameter: String) {
         let text = address.value
         self.init(rawValue: text + (text.contains("?") ? "&" : "?") + parameter + "=" + Self.placeholder)

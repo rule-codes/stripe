@@ -95,7 +95,7 @@ extension Stripe.API.Test.Unit {
     func `a subscription session writes every choice of its caller as a bracket key`() throws {
         var create = Stripe.Checkout.Session.Create.invented
         create.mode = .subscription
-        create.successURL = .init(try .init("https://example.com/thanks"), session: "session")
+        create.successURL = .init(sessionAfter: try .init("https://example.com/thanks?session="))
         create.cancelURL = nil
         create.metadata = [:]
         create.lineItems[0].priceData.recurring = .init(interval: .year)
@@ -108,7 +108,7 @@ extension Stripe.API.Test.Unit {
         #expect(
             text(try Stripe.API.router.request(for: call).content)
                 == "mode=subscription&success_url=https%3A%2F%2Fexample.com%2Fthanks%3Fsession%3D%7BCHECKOUT_SESSION_ID%7D"
-                + "&line_items%5B0%5D%5Bprice_data%5D%5Bcurrency%5D=EUR&line_items%5B0%5D%5Bprice_data%5D%5Bunit_amount%5D=1500"
+                + "&line_items%5B0%5D%5Bprice_data%5D%5Bcurrency%5D=eur&line_items%5B0%5D%5Bprice_data%5D%5Bunit_amount%5D=1500"
                 + "&line_items%5B0%5D%5Bprice_data%5D%5Bproduct_data%5D%5Bname%5D=Licence"
                 + "&line_items%5B0%5D%5Bprice_data%5D%5Brecurring%5D%5Binterval%5D=year&line_items%5B0%5D%5Bquantity%5D=1"
                 + "&billing_address_collection=required&tax_id_collection%5Benabled%5D=true"
@@ -144,13 +144,23 @@ extension Stripe.API.Test.Unit {
         #expect(first.customer?.id == "cus_1")
         #expect(first.subscription?.id == "sub_1")
         #expect(first.amountTotal == 1_500)
-        #expect(first.currency == .eur)
+        #expect(first.currency?.code == .eur)
         #expect(first.totalDetails?.amountTax == 260)
         #expect(first.customerDetails == .init(email: "a@example.com", name: "A"))
         #expect(first.customFields == [.init(key: "company", text: .init(value: "A BV"))])
         #expect(second.paymentStatus == .waived)
         #expect(second.paymentIntent?.object?.latestCharge?.object == Stripe.Charge(id: "ch_1", refunded: true, disputed: false))
         #expect(try Stripe.Checkout.Session(json: second.json) == second)
+    }
+
+    @Test
+    func `a refusal without Stripe's error keeps its status`() async throws {
+        let stripe = Stripe.API(sending: { _ in HTTP.Router.Response(status: .serviceUnavailable) })
+
+        await #expect(throws: Stripe.Failure.refused(nil, .serviceUnavailable)) {
+            try await stripe.checkout.sessions.retrieve(id: "cs_test_1", expand: [])
+        }
+        #expect(Stripe.Checkout.Session.Create.Destination(try .init("https://example.com/a"), session: "s").rawValue == "https://example.com/a?s={CHECKOUT_SESSION_ID}")
     }
 
     @Test

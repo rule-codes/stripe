@@ -24,27 +24,30 @@ extension Stripe.Failure.Refusal: Coding {
 
     public func parse(_ input: inout HTTP.Router.Response) throws(HTTP.Router.Error) -> Stripe.Failure {
         guard input.status.isClientError || input.status.isServerError else { throw .mismatch }
-        guard let content = input.content else { throw .malformed }
-        let envelope: Stripe.Error.Envelope
+        let envelope: Stripe.Error.Envelope?
         do throws(JSON.Error) {
-            envelope = try Stripe.Error.Envelope.coder.parse(content.span)
+            envelope = try input.content.map { content throws(JSON.Error) in try Stripe.Error.Envelope.coder.parse(content.span) }
         } catch {
-            throw .malformed
+            envelope = nil
         }
         input.content = nil
-        return .refused(envelope.error, input.status)
+        return .refused(envelope?.error, input.status)
     }
 
     public func serialize(_ output: Stripe.Failure, into buffer: inout HTTP.Router.Response) throws(HTTP.Router.Error) {
         guard case .refused(let error, let status) = output else { throw .unprintable }
+        buffer.status = status
+        buffer.headers.remove(.contentType)
+        guard let error else {
+            buffer.content = nil
+            return
+        }
         var text: [UInt8] = []
         do throws(JSON.Error) {
             try Stripe.Error.Envelope.coder.serialize(.init(error: error), into: &text)
         } catch {
             throw .unprintable
         }
-        buffer.status = status
-        buffer.headers.remove(.contentType)
         buffer.headers.append(HTTP.Field(name: .contentType, value: .init(unchecked: "application/json")))
         buffer.content = text.map(Byte.init(bitPattern:))
     }
