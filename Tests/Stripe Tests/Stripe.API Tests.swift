@@ -1,8 +1,10 @@
+import Cardinal
 import Command
 import Command_Interface
 import HTTP
 import HTTP_Router
 import HTTP_Router_Interface
+import IETF_RFC_3986
 import IETF_RFC_9110
 import Interface
 import Interface_Test_Support
@@ -47,7 +49,7 @@ extension Stripe.API.Test.Unit {
         #expect(
             text(request.content)
                 == "mode=payment&success_url=https%3A%2F%2Fexample.com%2Fthanks&cancel_url=https%3A%2F%2Fexample.com%2Fleft"
-                + "&line_items%5B0%5D%5Bprice_data%5D%5Bcurrency%5D=eur&line_items%5B0%5D%5Bprice_data%5D%5Bunit_amount%5D=1500"
+                + "&line_items%5B0%5D%5Bprice_data%5D%5Bcurrency%5D=EUR&line_items%5B0%5D%5Bprice_data%5D%5Bunit_amount%5D=1500"
                 + "&line_items%5B0%5D%5Bprice_data%5D%5Bproduct_data%5D%5Bname%5D=Licence&line_items%5B0%5D%5Bquantity%5D=1"
                 + "&metadata%5Border%5D=7"
         )
@@ -85,7 +87,7 @@ extension Stripe.API.Test.Integration {
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([.invented(1), .invented(2)])))
 
         #expect(try await stripe.checkout.sessions.retrieve(id: "cs_test_2", expand: []) == .invented(2))
-        #expect(try await stripe.checkout.sessions.create(.invented, key: "k1").url == "https://checkout.stripe.com/c/pay/cs_test_k1")
+        #expect(try await stripe.checkout.sessions.create(.invented, key: "k1").url?.value == "https://checkout.stripe.com/c/pay/cs_test_k1")
         await #expect(throws: Stripe.Failure.refused(.missing("cs_test_9"), .notFound)) {
             try await stripe.checkout.sessions.retrieve(id: "cs_test_9", expand: [])
         }
@@ -105,11 +107,11 @@ extension Stripe.API.Test.Integration {
 
     @Test
     func `the walk over list reads every page`() async throws {
-        let stripe = Stripe.API(sending: Stripe.API.served(.holding((1...5).map(Stripe.Checkout.Session.invented))))
+        let stripe = Stripe.API(sending: Stripe.API.served(.holding((1...5).map { Stripe.Checkout.Session.invented(Cardinal(UInt($0))) })))
         let limit = try #require(Interface.Walk.Limit(pages: 10, items: 100))
         let sessions = try await stripe.checkout.sessions.walk(Stripe.Checkout.Sessions.List.self, from: Stripe.Page(limit: 2), limit: limit)
 
-        #expect(sessions == (1...5).map(Stripe.Checkout.Session.invented))
+        #expect(sessions == (1...5).map { Stripe.Checkout.Session.invented(Cardinal(UInt($0))) })
     }
 
     @Test

@@ -7,11 +7,11 @@ extension Stripe.Checkout.Session.Create.Item {
     @Form(keys: .snake)
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Price: Form.Coded, JSON.Coded, Hashable, Sendable {
-        public var currency: String
+        public var currency: ISO.`4217`.Code
         public var unitAmount: Int64
         public var productData: Product
 
-        public init(currency: String, unitAmount: Int64, productData: Product) {
+        public init(currency: ISO.`4217`.Code, unitAmount: Int64, productData: Product) {
             self.currency = currency
             self.unitAmount = unitAmount
             self.productData = productData

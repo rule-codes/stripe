@@ -15,7 +15,7 @@ extension Stripe.Checkout.Sessions {
                     livemode: false,
                     mode: input.session.mode,
                     status: .open,
-                    url: "https://checkout.stripe.com/c/pay/cs_test_" + number,
+                    url: IETF.RFC.`3986`.URI(unchecked: "https://checkout.stripe.com/c/pay/cs_test_" + number),
                     metadata: input.session.metadata
                 )
             },
@@ -28,7 +28,7 @@ extension Stripe.Checkout.Sessions {
             list: { input throws(Stripe.Failure) in
                 let start = input.page.startingAfter.flatMap { after in sessions.firstIndex { $0.id == after }.map { $0 + 1 } } ?? 0
                 let rest = sessions[start...]
-                let count = input.page.limit ?? 10
+                let count = Int(clamping: input.page.limit ?? 10)
                 return Stripe.List(data: Array(rest.prefix(count)), hasMore: rest.count > count)
             }
         )

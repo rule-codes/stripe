@@ -10,7 +10,7 @@ extension Stripe.Checkout {
         public var livemode: Bool
         public var mode: Mode
         public var status: Status?
-        public var url: String?
+        public var url: IETF.RFC.`3986`.URI?
         @Absent([:])
         public var metadata: [String: String]
 
@@ -20,7 +20,7 @@ extension Stripe.Checkout {
             livemode: Bool,
             mode: Mode,
             status: Status?,
-            url: String?,
+            url: IETF.RFC.`3986`.URI?,
             metadata: [String: String]
         ) {
             self.id = id

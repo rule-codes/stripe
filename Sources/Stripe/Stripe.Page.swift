@@ -7,10 +7,10 @@ extension Stripe {
     @Form(keys: .snake)
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Page<ID: Form.Coded & JSON.Coded & Hashable & Sendable>: Form.Coded, JSON.Coded, Hashable, Sendable {
-        public var limit: Int?
+        public var limit: Cardinal?
         public var startingAfter: ID?
 
-        public init(limit: Int? = nil, startingAfter: ID? = nil) {
+        public init(limit: Cardinal? = nil, startingAfter: ID? = nil) {
             self.limit = limit
             self.startingAfter = startingAfter
         }

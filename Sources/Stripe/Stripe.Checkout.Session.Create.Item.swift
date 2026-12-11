@@ -8,9 +8,9 @@ extension Stripe.Checkout.Session.Create {
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Item: Form.Coded, JSON.Coded, Hashable, Sendable {
         public var priceData: Price
-        public var quantity: Int
+        public var quantity: Cardinal
 
-        public init(priceData: Price, quantity: Int) {
+        public init(priceData: Price, quantity: Cardinal) {
             self.priceData = priceData
             self.quantity = quantity
         }

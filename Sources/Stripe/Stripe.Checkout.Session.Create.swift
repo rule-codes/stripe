@@ -9,14 +9,18 @@ extension Stripe.Checkout.Session {
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Create: Form.Coded, JSON.Coded, Hashable, Sendable {
         public var mode: Mode
-        public var successURL: String
-        public var cancelURL: String?
+        // swift-linter:disable:next compound identifier
+        // REASON: Stripe names these fields success_url and cancel_url (https://docs.stripe.com/api/checkout/sessions/create).
+        public var successURL: IETF.RFC.`3986`.URI
+        // swift-linter:disable:next compound identifier
+        // REASON: Stripe names these fields success_url and cancel_url (https://docs.stripe.com/api/checkout/sessions/create).
+        public var cancelURL: IETF.RFC.`3986`.URI?
         @Absent([])
         public var lineItems: [Item]
         @Absent([:])
         public var metadata: [String: String]
 
-        public init(mode: Mode, successURL: String, cancelURL: String?, lineItems: [Item], metadata: [String: String]) {
+        public init(mode: Mode, successURL: IETF.RFC.`3986`.URI, cancelURL: IETF.RFC.`3986`.URI?, lineItems: [Item], metadata: [String: String]) {
             self.mode = mode
             self.successURL = successURL
             self.cancelURL = cancelURL
