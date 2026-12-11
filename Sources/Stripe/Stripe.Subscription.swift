@@ -6,10 +6,9 @@ extension Stripe {
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Subscription: JSON.Coded, Hashable, Sendable, Identifiable {
         public var id: Stripe.Identifier<Subscription>
-        @Absent([:])
-        public var metadata: [String: String]
+        public var metadata: [String: String]?
 
-        public init(id: Stripe.Identifier<Subscription>, metadata: [String: String] = [:]) {
+        public init(id: Stripe.Identifier<Subscription>, metadata: [String: String]? = nil) {
             self.id = id
             self.metadata = metadata
         }

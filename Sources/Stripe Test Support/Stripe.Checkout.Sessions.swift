@@ -7,7 +7,7 @@ extension Stripe.Checkout.Sessions {
                 guard var session = sessions.first(where: { $0.id == input.id }) else {
                     throw .refused(Stripe.Error.missing(input.id.description), .notFound)
                 }
-                session.metadata.merge(input.update.metadata) { $1 }
+                session.metadata = (session.metadata ?? [:]).merging(input.update.metadata) { $1 }
                 return session
             },
             create: { input throws(Stripe.Failure) in

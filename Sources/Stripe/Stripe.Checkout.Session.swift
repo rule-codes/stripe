@@ -11,8 +11,7 @@ extension Stripe.Checkout {
         public var mode: Mode
         public var status: Status?
         public var url: IETF.RFC.`3986`.URI?
-        @Absent([:])
-        public var metadata: [String: String]
+        public var metadata: [String: String]?
         // swift-linter:disable:next compound identifier
         // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
         public var paymentStatus: Paid?
@@ -42,7 +41,7 @@ extension Stripe.Checkout {
             mode: Mode,
             status: Status?,
             url: IETF.RFC.`3986`.URI?,
-            metadata: [String: String],
+            metadata: [String: String]?,
             paymentStatus: Paid? = nil,
             paymentLink: Stripe.Expandable<Stripe.Payment.Link>? = nil,
             paymentIntent: Stripe.Expandable<Stripe.Payment.Intent>? = nil,

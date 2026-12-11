@@ -6,10 +6,9 @@ extension Stripe.Invoice {
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Details: JSON.Coded, Hashable, Sendable {
         public var subscription: Stripe.Expandable<Stripe.Subscription>?
-        @Absent([:])
-        public var metadata: [String: String]
+        public var metadata: [String: String]?
 
-        public init(subscription: Stripe.Expandable<Stripe.Subscription>? = nil, metadata: [String: String] = [:]) {
+        public init(subscription: Stripe.Expandable<Stripe.Subscription>? = nil, metadata: [String: String]? = nil) {
             self.subscription = subscription
             self.metadata = metadata
         }

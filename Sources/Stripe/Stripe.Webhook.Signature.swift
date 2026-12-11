@@ -19,6 +19,11 @@ extension Stripe.Webhook.Signature {
         self.init(stamp: stamp, codes: [code.map { byte in String(byte >> 4, radix: 16) + String(byte & 15, radix: 16) }.joined()])
     }
 
+    public init(header: String?) throws(Stripe.Webhook.Failure) {
+        guard let signature = header.flatMap({ Stripe.Webhook.Signature($0) }) else { throw .missing }
+        self = signature
+    }
+
     public func verify(_ body: [UInt8], secret: String, at seconds: Int64, tolerance: Int64 = 300) throws(Stripe.Webhook.Failure) {
         guard let sent = Int64(stamp) else { throw .missing }
         let expected = Stripe.Webhook.Signature(of: body, stamp: stamp, secret: secret).codes

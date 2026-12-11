@@ -54,12 +54,12 @@ extension Stripe.API.Test.Unit {
 
     @Test
     func `an update posts the metadata to the session's own path`() throws {
-        let call = Stripe.API.Call.checkout(.sessions(.update(id: "cs_test_1", .init(metadata: ["license_sent": "true"]))))
+        let call = Stripe.API.Call.checkout(.sessions(.update(id: "cs_test_1", .init(metadata: ["gift_wrapped": "true"]))))
         let request = try Stripe.API.router.request(for: call)
 
         #expect(request.method == .post)
         #expect(request.target.reference == "/v1/checkout/sessions/cs_test_1")
-        #expect(text(request.content) == "metadata%5Blicense_sent%5D=true")
+        #expect(text(request.content) == "metadata%5Bgift_wrapped%5D=true")
         #expect(try Stripe.API.Laws.reads(call))
     }
 
@@ -201,6 +201,13 @@ extension Stripe.API.Test.Unit {
 
 extension Stripe.API.Test.Integration {
     @Test
+    func `a request without a signature field, or with one that is no signature, is missing its signature`() throws {
+        #expect(throws: Stripe.Webhook.Failure.missing) { try Stripe.Webhook.Signature(header: nil) }
+        #expect(throws: Stripe.Webhook.Failure.missing) { try Stripe.Webhook.Signature(header: "v1=abc") }
+        #expect(try Stripe.Webhook.Signature(header: "t=12,v1=abc") == .init(stamp: "12", codes: ["abc"]))
+    }
+
+    @Test
     func `the served fake answers the new calls as the implementation does`() async throws {
         let refunds = [Stripe.Refund(id: "re_1", status: .succeeded, paymentIntent: .id("pi_1")), Stripe.Refund(id: "re_2")]
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([.invented(1)], refunds: refunds, disputes: [.init(id: "dp_1")])))
@@ -208,7 +215,7 @@ extension Stripe.API.Test.Integration {
 
         #expect(try await stripe.refunds.walk(Stripe.Refunds.List.self, from: .init(limit: 1), limit: limit) == refunds)
         #expect(try await stripe.disputes.list(.init()).data == [.init(id: "dp_1")])
-        #expect(try await stripe.checkout.sessions.update(id: "cs_test_1", .init(metadata: ["license_sent": "true"])).metadata["license_sent"] == "true")
+        #expect(try await stripe.checkout.sessions.update(id: "cs_test_1", .init(metadata: ["gift_wrapped": "true"])).metadata?["gift_wrapped"] == "true")
         #expect(try await stripe.billing.portal.sessions.create(.init(customer: "cus_1")).url.value == "https://billing.stripe.com/p/session/test_1")
         #expect(try await stripe.checkout.sessions.list(.init(status: .open)).data.isEmpty)
     }
