@@ -1,3 +1,5 @@
+public import IETF_RFC_9110
+
 extension Stripe {
     @frozen public struct Version: RawRepresentable, Hashable, Sendable {
         public let rawValue: String
@@ -20,4 +22,9 @@ extension Stripe.Version: LosslessStringConvertible {
     }
 
     public var description: String { rawValue }
+}
+
+extension Stripe.Version {
+
+    public static var field: IETF.RFC.`9110`.Field.Name { .init(unchecked: "Stripe-Version") }
 }

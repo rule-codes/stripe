@@ -53,7 +53,7 @@ extension Stripe.API.Test.Unit {
                 + "&line_items%5B0%5D%5Bprice_data%5D%5Bproduct_data%5D%5Bname%5D=Licence&line_items%5B0%5D%5Bquantity%5D=1"
                 + "&metadata%5Border%5D=7"
         )
-        #expect(request.headers[.init(unchecked: "Idempotency-Key")].first?.text == "order-7")
+        #expect(request.headers[Stripe.Idempotency.Key.field].first?.text == "order-7")
         #expect(try Stripe.API.Laws.reads(call))
     }
 

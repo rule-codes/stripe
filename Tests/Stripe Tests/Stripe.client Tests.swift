@@ -35,7 +35,7 @@
             let request = try #require(asked.withLock { $0.first })
             #expect(request.target.reference == "https://api.stripe.com/v1/checkout/sessions/cs_test_1")
             #expect(request.headers[.authorization].first?.text == "Bearer sk_test_invented")
-            #expect(request.headers[.init(unchecked: "Stripe-Version")].first?.text == "2025-03-31.basil")
+            #expect(request.headers[Stripe.Version.field].first?.text == "2025-03-31.basil")
         }
     }
 #endif

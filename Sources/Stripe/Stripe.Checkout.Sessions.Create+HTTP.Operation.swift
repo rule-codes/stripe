@@ -12,6 +12,6 @@ extension Stripe.Checkout.Sessions.Create: HTTP.Operation {
         HTTP.Segment("checkout")
         HTTP.Segment("sessions")
         HTTP.Body.form(Stripe.Checkout.Session.Create.self)
-        HTTP.Header.Field<Stripe.Idempotency.Key>.Optional("Idempotency-Key")
+        HTTP.Header.Field<Stripe.Idempotency.Key>.Optional(Stripe.Idempotency.Key.field)
     }
 }

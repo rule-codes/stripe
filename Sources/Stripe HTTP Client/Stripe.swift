@@ -14,7 +14,7 @@
             try client
                 .origin(IETF.RFC.`3986`.URI(unchecked: "https://api.stripe.com"))
                 .bearer(key)
-                .header(IETF.RFC.`9110`.Field(name: .init(unchecked: "Stripe-Version"), value: try .init(version.description)))
+                .header(IETF.RFC.`9110`.Field(name: Stripe.Version.field, value: try .init(version.description)))
         }
     }
 #endif

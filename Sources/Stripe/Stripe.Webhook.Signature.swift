@@ -1,4 +1,5 @@
 import IETF_RFC_2104
+public import IETF_RFC_9110
 
 extension Stripe.Webhook {
     @frozen public struct Signature: Hashable, Sendable {
@@ -45,4 +46,9 @@ extension Stripe.Webhook.Signature: LosslessStringConvertible {
     public var description: String {
         (["t=" + stamp] + codes.map { "v1=" + $0 }).joined(separator: ",")
     }
+}
+
+extension Stripe.Webhook.Signature {
+
+    public static var field: IETF.RFC.`9110`.Field.Name { .init(unchecked: "Stripe-Signature") }
 }

@@ -1,3 +1,4 @@
+public import IETF_RFC_9110
 public import JSON
 
 extension Stripe.Idempotency {
@@ -25,3 +26,8 @@ extension Stripe.Idempotency.Key: ExpressibleByStringLiteral {
 }
 
 extension Stripe.Idempotency.Key: JSON.Coded {}
+
+extension Stripe.Idempotency.Key {
+
+    public static var field: IETF.RFC.`9110`.Field.Name { .init(unchecked: "Idempotency-Key") }
+}
