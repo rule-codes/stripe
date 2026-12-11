@@ -1,9 +1,15 @@
-import IETF_RFC_9110
 public import Stripe
 
 extension Stripe.Checkout.Sessions {
     public static func holding(_ sessions: [Stripe.Checkout.Session]) -> Self {
         Self(
+            update: { input throws(Stripe.Failure) in
+                guard var session = sessions.first(where: { $0.id == input.id }) else {
+                    throw .refused(Stripe.Error.missing(input.id.description), .notFound)
+                }
+                session.metadata.merge(input.update.metadata) { $1 }
+                return session
+            },
             create: { input throws(Stripe.Failure) in
                 guard !input.session.lineItems.isEmpty || input.session.mode == .setup else {
                     throw .refused(Stripe.Error(type: "invalid_request_error", message: "line_items", param: "line_items"), .badRequest)
@@ -26,6 +32,11 @@ extension Stripe.Checkout.Sessions {
                 return session
             },
             list: { input throws(Stripe.Failure) in
+                let sessions = sessions.filter { session in
+                    (input.page.status == nil || session.status == input.page.status)
+                        && (input.page.paymentIntent == nil || session.paymentIntent?.id == input.page.paymentIntent)
+                        && (input.page.customerDetails?.email == nil || session.customerDetails?.email == input.page.customerDetails?.email)
+                }
                 let start = input.page.startingAfter.flatMap { after in sessions.firstIndex { $0.id == after }.map { $0 + 1 } } ?? 0
                 let rest = sessions[start...]
                 let count = Int(clamping: input.page.limit ?? 10)

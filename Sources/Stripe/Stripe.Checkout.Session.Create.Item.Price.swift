@@ -10,11 +10,13 @@ extension Stripe.Checkout.Session.Create.Item {
         public var currency: ISO.`4217`.Code
         public var unitAmount: Int64
         public var productData: Product
+        public var recurring: Recurring?
 
-        public init(currency: ISO.`4217`.Code, unitAmount: Int64, productData: Product) {
+        public init(currency: ISO.`4217`.Code, unitAmount: Int64, productData: Product, recurring: Recurring? = nil) {
             self.currency = currency
             self.unitAmount = unitAmount
             self.productData = productData
+            self.recurring = recurring
         }
     }
 }

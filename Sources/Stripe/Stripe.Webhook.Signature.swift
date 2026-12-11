@@ -19,6 +19,15 @@ extension Stripe.Webhook.Signature {
         self.init(stamp: stamp, codes: [code.map { byte in String(byte >> 4, radix: 16) + String(byte & 15, radix: 16) }.joined()])
     }
 
+    public func verify(_ body: [UInt8], secret: String, at seconds: Int64, tolerance: Int64 = 300) throws(Stripe.Webhook.Failure) {
+        guard let sent = Int64(stamp) else { throw .missing }
+        let expected = Stripe.Webhook.Signature(of: body, stamp: stamp, secret: secret).codes
+        guard codes.contains(where: { code in expected.contains { Stripe.Webhook.Signature.same(code, $0) } }) else {
+            throw .mismatch
+        }
+        guard abs(seconds - sent) <= tolerance else { throw .stale }
+    }
+
     static func same(_ left: String, _ right: String) -> Bool {
         let (left, right) = (Array(left.utf8), Array(right.utf8))
         guard left.count == right.count else { return false }

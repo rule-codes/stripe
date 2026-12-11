@@ -8,9 +8,7 @@ import IETF_RFC_9110
 extension Stripe.Checkout.Sessions.List: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .get
-        HTTP.Segment("v1")
-        HTTP.Segment("checkout")
-        HTTP.Segment("sessions")
-        HTTP.Query.form(Stripe.Page<Stripe.Checkout.Session.ID>.self)
+        "v1/checkout/sessions"
+        HTTP.Query.form(Stripe.Checkout.Session.Page.self, allowing: .unreserved)
     }
 }

@@ -4,7 +4,7 @@ extension Stripe.Checkout.Session.Create {
     public static var invented: Self {
         Self(
             mode: .payment,
-            successURL: IETF.RFC.`3986`.URI(unchecked: "https://example.com/thanks"),
+            successURL: .init(IETF.RFC.`3986`.URI(unchecked: "https://example.com/thanks")),
             cancelURL: IETF.RFC.`3986`.URI(unchecked: "https://example.com/left"),
             lineItems: [
                 Item(priceData: Item.Price(currency: .eur, unitAmount: 1_500, productData: Item.Price.Product(name: "Licence")), quantity: 1)

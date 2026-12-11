@@ -1,3 +1,4 @@
+public import Form
 public import JSON
 
 extension Stripe.Checkout.Session {
@@ -8,4 +9,4 @@ extension Stripe.Checkout.Session {
     }
 }
 
-extension Stripe.Checkout.Session.Status: JSON.Coded {}
+extension Stripe.Checkout.Session.Status: JSON.Coded, Form.Coded {}

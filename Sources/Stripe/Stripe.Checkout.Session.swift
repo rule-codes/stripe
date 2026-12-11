@@ -13,6 +13,27 @@ extension Stripe.Checkout {
         public var url: IETF.RFC.`3986`.URI?
         @Absent([:])
         public var metadata: [String: String]
+        // swift-linter:disable:next compound identifier
+        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
+        public var paymentStatus: Paid?
+        // swift-linter:disable:next compound identifier
+        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
+        public var paymentLink: Stripe.Expandable<Stripe.Payment.Link>?
+        // swift-linter:disable:next compound identifier
+        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
+        public var paymentIntent: Stripe.Expandable<Stripe.Payment.Intent>?
+        public var customer: Stripe.Expandable<Stripe.Customer>?
+        // swift-linter:disable:next compound identifier
+        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
+        public var customerDetails: Details?
+        public var amountTotal: Int64?
+        // swift-linter:disable:next compound identifier
+        // REASON: Stripe names these fields so (https://docs.stripe.com/api/checkout/sessions/object).
+        public var totalDetails: Totals?
+        public var currency: ISO.`4217`.Code?
+        public var subscription: Stripe.Expandable<Stripe.Subscription>?
+        @Absent([])
+        public var customFields: [Field]
 
         public init(
             id: ID,
@@ -21,7 +42,17 @@ extension Stripe.Checkout {
             mode: Mode,
             status: Status?,
             url: IETF.RFC.`3986`.URI?,
-            metadata: [String: String]
+            metadata: [String: String],
+            paymentStatus: Paid? = nil,
+            paymentLink: Stripe.Expandable<Stripe.Payment.Link>? = nil,
+            paymentIntent: Stripe.Expandable<Stripe.Payment.Intent>? = nil,
+            customer: Stripe.Expandable<Stripe.Customer>? = nil,
+            customerDetails: Details? = nil,
+            amountTotal: Int64? = nil,
+            totalDetails: Totals? = nil,
+            currency: ISO.`4217`.Code? = nil,
+            subscription: Stripe.Expandable<Stripe.Subscription>? = nil,
+            customFields: [Field] = []
         ) {
             self.id = id
             self.created = created
@@ -30,6 +61,16 @@ extension Stripe.Checkout {
             self.status = status
             self.url = url
             self.metadata = metadata
+            self.paymentStatus = paymentStatus
+            self.paymentLink = paymentLink
+            self.paymentIntent = paymentIntent
+            self.customer = customer
+            self.customerDetails = customerDetails
+            self.amountTotal = amountTotal
+            self.totalDetails = totalDetails
+            self.currency = currency
+            self.subscription = subscription
+            self.customFields = customFields
         }
     }
 }

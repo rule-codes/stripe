@@ -1,11 +1,17 @@
-public import HTTP
-public import HTTP_Router
-import HTTP_Router_Interface
 public import Stripe
 
 extension Stripe.API {
-    public static func holding(_ sessions: [Stripe.Checkout.Session]) -> Self {
-        Self(checkout: Stripe.Checkout.API(sessions: .holding(sessions)))
+    public static func holding(
+        _ sessions: [Stripe.Checkout.Session],
+        refunds: [Stripe.Refund] = [],
+        disputes: [Stripe.Dispute] = []
+    ) -> Self {
+        Self(
+            checkout: Stripe.Checkout.API(sessions: .holding(sessions)),
+            billing: Stripe.Billing.API(portal: Stripe.Billing.Portal.API(sessions: .holding())),
+            refunds: .holding(refunds),
+            disputes: .holding(disputes)
+        )
     }
 
     public static func served(_ api: Stripe.API) -> @Sendable (HTTP.Router.Request) async -> HTTP.Router.Response {
