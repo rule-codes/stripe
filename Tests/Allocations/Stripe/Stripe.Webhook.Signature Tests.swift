@@ -20,7 +20,7 @@
         @Test
         func `Stripe.Webhook.Signature.init(of:stamp:secret:) runs a keyed hash and keeps its code`() {
             // CEILING: the signed message, the key and the keyed hash of IETF RFC 2104 make bytes; the signature keeps the hexadecimal code in a list.
-            Self.record("Stripe.Webhook.Signature.init(of:stamp:secret:)", expected: 16) {
+            Self.record("Stripe.Webhook.Signature.init(of:stamp:secret:)", expected: 7) {
                 Benchmark.consume(Stripe.Webhook.Signature(of: Self.body, stamp: "1800000000", secret: Self.secret))
             }
         }
@@ -34,7 +34,7 @@
         @Test
         func `Stripe.Webhook.Signature.verify(_:secret:at:tolerance:) signs the body`() {
             // CEILING: signing the body as above.
-            Self.record("Stripe.Webhook.Signature.verify(_:secret:at:tolerance:)", expected: 16) {
+            Self.record("Stripe.Webhook.Signature.verify(_:secret:at:tolerance:)", expected: 7) {
                 do throws(Stripe.Webhook.Failure) { try Self.signature.verify(Self.body, secret: Self.secret, at: 1_800_000_000) } catch {}
             }
         }
