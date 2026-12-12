@@ -99,6 +99,7 @@ extension Stripe.API.Test.Unit {
         create.cancelURL = nil
         create.metadata = [:]
         create.lineItems[0].priceData?.recurring = .init(interval: .year)
+        create.lineItems[0].priceData?.productData.taxCode = "txcd_10202003"
         create.billingAddressCollection = .required
         create.taxIDCollection = .init(enabled: true)
         create.customFields = [.init(key: "company", label: .init(type: .custom, custom: "Company"), type: .text)]
@@ -110,6 +111,7 @@ extension Stripe.API.Test.Unit {
                 == "mode=subscription&success_url=https%3A%2F%2Fexample.com%2Fthanks%3Fsession%3D%7BCHECKOUT_SESSION_ID%7D"
                 + "&line_items%5B0%5D%5Bprice_data%5D%5Bcurrency%5D=eur&line_items%5B0%5D%5Bprice_data%5D%5Bunit_amount%5D=1500"
                 + "&line_items%5B0%5D%5Bprice_data%5D%5Bproduct_data%5D%5Bname%5D=Licence"
+                + "&line_items%5B0%5D%5Bprice_data%5D%5Bproduct_data%5D%5Btax_code%5D=txcd_10202003"
                 + "&line_items%5B0%5D%5Bprice_data%5D%5Brecurring%5D%5Binterval%5D=year&line_items%5B0%5D%5Bquantity%5D=1"
                 + "&billing_address_collection=required&tax_id_collection%5Benabled%5D=true"
                 + "&custom_fields%5B0%5D%5Bkey%5D=company&custom_fields%5B0%5D%5Blabel%5D%5Btype%5D=custom"

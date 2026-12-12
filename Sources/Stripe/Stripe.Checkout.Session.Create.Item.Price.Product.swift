@@ -8,9 +8,11 @@ extension Stripe.Checkout.Session.Create.Item.Price {
     @Coded(keys: .snake, nulls: .omitted)
     @frozen public struct Product: Form.Coded, JSON.Coded, Hashable, Sendable {
         public var name: String
+        public var taxCode: String?
 
-        public init(name: String) {
+        public init(name: String, taxCode: String? = nil) {
             self.name = name
+            self.taxCode = taxCode
         }
     }
 }
