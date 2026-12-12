@@ -15,8 +15,19 @@ extension Stripe.Webhook {
 
 extension Stripe.Webhook.Signature {
     public init(of body: [UInt8], stamp: String, secret: String) {
-        let code = IETF.RFC.`2104`.HMAC(.sha256).code(for: Array(stamp.utf8) + [0x2E] + body, key: Array(secret.utf8))
-        self.init(stamp: stamp, codes: [code.map { byte in String(byte >> 4, radix: 16) + String(byte & 15, radix: 16) }.joined()])
+        var message: [UInt8] = []
+        message.reserveCapacity(stamp.utf8.count + 1 + body.count)
+        message.append(contentsOf: stamp.utf8)
+        message.append(0x2E)
+        message.append(contentsOf: body)
+        let code = IETF.RFC.`2104`.HMAC(.sha256).code(for: message, key: Array(secret.utf8))
+        var hex = ""
+        hex.reserveCapacity(code.count * 2)
+        for byte in code {
+            hex.unicodeScalars.append(Stripe.Webhook.Signature.digit(byte >> 4))
+            hex.unicodeScalars.append(Stripe.Webhook.Signature.digit(byte & 15))
+        }
+        self.init(stamp: stamp, codes: [hex])
     }
 
     public init(header: String?) throws(Stripe.Webhook.Failure) {
@@ -34,9 +45,17 @@ extension Stripe.Webhook.Signature {
     }
 
     static func same(_ left: String, _ right: String) -> Bool {
-        let (left, right) = (Array(left.utf8), Array(right.utf8))
-        guard left.count == right.count else { return false }
-        return zip(left, right).reduce(0) { $0 | ($1.0 ^ $1.1) } == 0
+        guard left.utf8.count == right.utf8.count else { return false }
+        return zip(left.utf8, right.utf8).reduce(0) { $0 | ($1.0 ^ $1.1) } == 0
+    }
+
+    static func digit(_ value: UInt8) -> Unicode.Scalar {
+        Unicode.Scalar(value < 10 ? 0x30 + value : 0x57 + value)
+    }
+
+    static func trimmed(_ text: Substring) -> String {
+        let blank: (Character) -> Bool = { $0 == " " || $0 == "\t" }
+        return text.contains(where: blank) ? String(text.filter { !blank($0) }) : String(text)
     }
 }
 
@@ -44,21 +63,33 @@ extension Stripe.Webhook.Signature: LosslessStringConvertible {
     public init?(_ description: String) {
         var stamp: String?
         var codes: [String] = []
-        for part in description.split(separator: ",") {
-            let sides = part.split(separator: "=", maxSplits: 1).map { side in String(side.filter { $0 != " " && $0 != "\t" }) }
-            guard sides.count == 2 else { continue }
-            if sides[0] == "t" {
-                guard stamp == nil, !sides[1].isEmpty, sides[1].utf8.allSatisfy({ $0 >= 0x30 && $0 <= 0x39 }) else { return nil }
-                stamp = sides[1]
+        var rest = description[...]
+        while !rest.isEmpty {
+            let end = rest.firstIndex(of: ",") ?? rest.endIndex
+            let part = rest[..<end]
+            rest = end == rest.endIndex ? rest[end...] : rest[rest.index(after: end)...]
+            guard let equals = part.firstIndex(of: "=") else { continue }
+            let name = Stripe.Webhook.Signature.trimmed(part[..<equals])
+            let value = Stripe.Webhook.Signature.trimmed(part[part.index(after: equals)...])
+            if name == "t" {
+                guard stamp == nil, !value.isEmpty, value.utf8.allSatisfy({ $0 >= 0x30 && $0 <= 0x39 }) else { return nil }
+                stamp = value
             }
-            if sides[0] == "v1" { codes.append(sides[1]) }
+            if name == "v1", !value.isEmpty { codes.append(value) }
         }
         guard let stamp, !codes.isEmpty else { return nil }
         self.init(stamp: stamp, codes: codes)
     }
 
     public var description: String {
-        (["t=" + stamp] + codes.map { "v1=" + $0 }).joined(separator: ",")
+        var text = "t="
+        text.reserveCapacity(2 + stamp.utf8.count + codes.reduce(0) { $0 + 4 + $1.utf8.count })
+        text += stamp
+        for code in codes {
+            text += ",v1="
+            text += code
+        }
+        return text
     }
 }
 
