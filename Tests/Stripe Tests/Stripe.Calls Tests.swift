@@ -6,8 +6,8 @@ import HTTP_Router_Interface
 import IETF_RFC_3986
 import IETF_RFC_9110
 import Interface
-import Interface_Walk
 import JSON
+import Operation_Walk
 import Stripe
 import Stripe_Test_Support
 import Testing
@@ -252,9 +252,9 @@ extension Stripe.API.Test.Integration {
     func `the served fake answers the new calls as the implementation does`() async throws {
         let refunds = [Stripe.Refund(id: "re_1", status: .succeeded, paymentIntent: .id("pi_1")), Stripe.Refund(id: "re_2")]
         let stripe = Stripe.API(sending: Stripe.API.served(.holding([.invented(1)], refunds: refunds, disputes: [.init(id: "dp_1")])))
-        let limit = try #require(Interface.Walk.Limit(pages: 10, items: 100))
+        let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
 
-        #expect(try await stripe.refunds.walk(Stripe.Refunds.List.self, from: .init(limit: 1), limit: limit) == refunds)
+        #expect(try await Stripe.Refunds.List.walk(on: stripe.refunds, from: .init(limit: 1), limit: limit) == refunds)
         #expect(try await stripe.disputes.list(.init()).data == [.init(id: "dp_1")])
         #expect(try await stripe.checkout.sessions.update(id: "cs_test_1", .init(metadata: ["gift_wrapped": "true"])).metadata?["gift_wrapped"] == "true")
         #expect(try await stripe.billing.portal.sessions.create(.init(customer: "cus_1")).url.value == "https://billing.stripe.com/p/session/test_1")

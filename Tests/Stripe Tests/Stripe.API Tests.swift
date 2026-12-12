@@ -8,10 +8,10 @@ import IETF_RFC_3986
 import IETF_RFC_9110
 import Interface
 import Interface_Test_Support
-import Interface_Walk
 import JSON
 import MCP
 import MCP_Interface
+import Operation_Walk
 import Stripe
 import Stripe_Test_Support
 import Testing
@@ -113,8 +113,8 @@ extension Stripe.API.Test.Integration {
     @Test
     func `the walk over list reads every page`() async throws {
         let stripe = Stripe.API(sending: Stripe.API.served(.holding((1...5).map { Stripe.Checkout.Session.invented(Cardinal(UInt($0))) })))
-        let limit = try #require(Interface.Walk.Limit(pages: 10, items: 100))
-        let sessions = try await stripe.checkout.sessions.walk(Stripe.Checkout.Sessions.List.self, from: Stripe.Checkout.Session.Page(limit: 2), limit: limit)
+        let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
+        let sessions = try await Stripe.Checkout.Sessions.List.walk(on: stripe.checkout.sessions, from: Stripe.Checkout.Session.Page(limit: 2), limit: limit)
 
         #expect(sessions == (1...5).map { Stripe.Checkout.Session.invented(Cardinal(UInt($0))) })
     }

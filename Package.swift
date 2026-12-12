@@ -21,6 +21,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/operation", branch: "main"),
         .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "Form", "JSON"]),
         .package(
             url: "https://github.com/rule-codes/http-client",
@@ -44,7 +45,7 @@ let package = Package(
             name: "Stripe",
             dependencies: [
                 .product(name: "Interface", package: "interface"),
-                .product(name: "Interface Walk", package: "interface"),
+                .product(name: "Operation Walk", package: "operation"),
                 .product(name: "HTTP", package: "http-router"),
                 .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "HTTP Router Form", package: "http-router"),
@@ -94,7 +95,7 @@ let package = Package(
                 .target(name: "Stripe Test Support"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "Interface Test Support", package: "interface"),
-                .product(name: "Interface Walk", package: "interface"),
+                .product(name: "Operation Walk", package: "operation"),
                 .product(name: "HTTP", package: "http-router"),
                 .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "HTTP Router Interface", package: "http-router"),

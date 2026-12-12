@@ -1,9 +1,9 @@
 import Form
 public import Interface
-public import Interface_Walk
 import JSON
+public import Operation_Walk
 
-extension Stripe.List: Interface.Page {
+extension Stripe.List: Operation.Page {
     public var elements: [Item] { data }
 
     public func next(after page: Item.Page) -> Item.Page? {
