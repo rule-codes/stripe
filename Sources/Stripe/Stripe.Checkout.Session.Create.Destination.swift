@@ -23,8 +23,13 @@ extension Stripe.Checkout.Session.Create.Destination {
     }
 
     public init(_ address: IETF.RFC.`3986`.URI, session parameter: String) {
-        let text = address.value
-        self.init(rawValue: text + (text.contains("?") ? "&" : "?") + parameter + "=" + Self.placeholder)
+        var text = address.value
+        text.reserveCapacity(text.utf8.count + 2 + parameter.utf8.count + Self.placeholder.utf8.count)
+        text += text.contains("?") ? "&" : "?"
+        text += parameter
+        text += "="
+        text += Self.placeholder
+        self.init(rawValue: text)
     }
 }
 

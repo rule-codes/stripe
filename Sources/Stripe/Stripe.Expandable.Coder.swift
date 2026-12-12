@@ -13,16 +13,13 @@ extension Stripe.Expandable.Coder: JSON.Coding {
     public typealias Failure = JSON.Error
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Stripe.Expandable<Object> {
-        let json = try JSON.Serialized<JSON>().parse(&input)
-        return json.isString ? .id(try Object.ID.deserialize(json)) : .object(try Object.deserialize(json))
+        input.peek() == UInt8(ascii: "\"") ? .id(try Object.ID.deserialize(events: &input)) : .object(try Object.coder.parse(&input))
     }
 
     public func serialize(_ output: borrowing Stripe.Expandable<Object>, into buffer: inout [UInt8]) throws(JSON.Error) {
-        let json: JSON =
-            switch copy output {
-            case .id(let id): Object.ID.serialize(id)
-            case .object(let object): Object.serialize(object)
-            }
-        try JSON.Serialized<JSON>().serialize(json, into: &buffer)
+        switch copy output {
+        case .id(let id): try JSON.Serialized<JSON>().serialize(Object.ID.serialize(id), into: &buffer)
+        case .object(let object): try Object.coder.serialize(object, into: &buffer)
+        }
     }
 }
