@@ -31,9 +31,8 @@ extension Stripe.Event {
 
 extension Stripe.Event {
     public init(_ body: [UInt8]) throws(Stripe.Webhook.Failure) {
-        let bytes = body.map(Byte.init(bitPattern:))
         do throws(JSON.Error) {
-            self = try Stripe.Event.coder.parse(bytes.span)
+            self = try body.span.bytes { (bytes: borrowing Swift.Span<Byte>) throws(JSON.Error) in try Stripe.Event.coder.parse(bytes) }
         } catch {
             throw .unreadable
         }
