@@ -7,10 +7,19 @@ extension Stripe {
     @frozen public struct Subscription: JSON.Coded, Hashable, Sendable, Identifiable {
         public var id: Stripe.Identifier<Subscription>
         public var metadata: [String: String]?
+        public var status: Status?
+        public var customer: Stripe.Expandable<Stripe.Customer>?
 
-        public init(id: Stripe.Identifier<Subscription>, metadata: [String: String]? = nil) {
+        public init(
+            id: Stripe.Identifier<Subscription>,
+            metadata: [String: String]? = nil,
+            status: Status? = nil,
+            customer: Stripe.Expandable<Stripe.Customer>? = nil
+        ) {
             self.id = id
             self.metadata = metadata
+            self.status = status
+            self.customer = customer
         }
     }
 }

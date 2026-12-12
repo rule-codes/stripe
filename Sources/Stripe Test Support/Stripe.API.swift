@@ -8,7 +8,10 @@ extension Stripe.API {
     ) -> Self {
         Self(
             checkout: Stripe.Checkout.API(sessions: .holding(sessions)),
-            billing: Stripe.Billing.API(portal: Stripe.Billing.Portal.API(sessions: .holding())),
+            billing: Stripe.Billing.API(
+                portal: Stripe.Billing.Portal.API(sessions: .holding()),
+                meter: Stripe.Billing.Meter.API(events: .holding())
+            ),
             refunds: .holding(refunds),
             disputes: .holding(disputes)
         )

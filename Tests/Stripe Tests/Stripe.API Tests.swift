@@ -73,7 +73,7 @@ extension Stripe.API.Test.Unit {
         #expect(
             tools.map(\.definition.name) == [
                 "checkout_sessions_update", "checkout_sessions_create", "checkout_sessions_retrieve", "checkout_sessions_list",
-                "billing_portal_sessions_create", "refunds_list", "disputes_list",
+                "billing_portal_sessions_create", "billing_meter_events_create", "refunds_list", "disputes_list",
             ]
         )
     }

@@ -98,7 +98,7 @@ extension Stripe.API.Test.Unit {
         create.successURL = .init(sessionAfter: try .init("https://example.com/thanks?session="))
         create.cancelURL = nil
         create.metadata = [:]
-        create.lineItems[0].priceData.recurring = .init(interval: .year)
+        create.lineItems[0].priceData?.recurring = .init(interval: .year)
         create.billingAddressCollection = .required
         create.taxIDCollection = .init(enabled: true)
         create.customFields = [.init(key: "company", label: .init(type: .custom, custom: "Company"), type: .text)]
@@ -117,6 +117,47 @@ extension Stripe.API.Test.Unit {
                 + "&subscription_data%5Bmetadata%5D%5Bsale%5D=grant"
         )
         #expect(try Stripe.API.Laws.reads(call))
+    }
+
+    @Test
+    func `a line item of a metered price names the price and carries no quantity`() throws {
+        var create = Stripe.Checkout.Session.Create.invented
+        create.mode = .subscription
+        create.cancelURL = nil
+        create.metadata = [:]
+        create.lineItems = [.init(price: "price_1")]
+        create.subscriptionData = .init(metadata: ["account": "7"])
+        let call = Stripe.API.Call.checkout(.sessions(.create(create, key: nil)))
+
+        #expect(
+            text(try Stripe.API.router.request(for: call).content)
+                == "mode=subscription&success_url=https%3A%2F%2Fexample.com%2Fthanks&line_items%5B0%5D%5Bprice%5D=price_1"
+                + "&subscription_data%5Bmetadata%5D%5Baccount%5D=7"
+        )
+        #expect(try Stripe.API.Laws.reads(call))
+    }
+
+    @Test
+    func `a meter event is posted as a form with its identifier, and the key as a header`() throws {
+        let event = Stripe.Billing.Meter.Event.Create(
+            name: "ai_search_api",
+            payload: ["stripe_customer_id": "cus_1", "value": "25"],
+            identifier: "identifier_123",
+            timestamp: 1_680_210_639
+        )
+        let call = Stripe.API.Call.billing(.meter(.events(.create(event, key: "identifier_123"))))
+        let request = try Stripe.API.router.request(for: call)
+        let body = text(request.content)
+
+        #expect(request.method == .post)
+        #expect(request.target.reference == "/v1/billing/meter_events")
+        #expect(body.hasPrefix("event_name=ai_search_api&"))
+        #expect(body.contains("payload%5Bstripe_customer_id%5D=cus_1"))
+        #expect(body.contains("payload%5Bvalue%5D=25"))
+        #expect(body.hasSuffix("&identifier=identifier_123&timestamp=1680210639"))
+        #expect(request.headers[Stripe.Idempotency.Key.field].first?.text == "identifier_123")
+        #expect(try Stripe.API.Laws.reads(call))
+        #expect(try Stripe.API.Laws.reads(.billing(.meter(.events(.create(.init(name: "a", payload: [:]), key: nil))))))
     }
 
     @Test
@@ -218,5 +259,7 @@ extension Stripe.API.Test.Integration {
         #expect(try await stripe.checkout.sessions.update(id: "cs_test_1", .init(metadata: ["gift_wrapped": "true"])).metadata?["gift_wrapped"] == "true")
         #expect(try await stripe.billing.portal.sessions.create(.init(customer: "cus_1")).url.value == "https://billing.stripe.com/p/session/test_1")
         #expect(try await stripe.checkout.sessions.list(.init(status: .open)).data.isEmpty)
+        let event = Stripe.Billing.Meter.Event.Create(name: "ai_search_api", payload: ["value": "25"], identifier: "identifier_123")
+        #expect(try await stripe.billing.meter.events.create(event, key: nil).id == "identifier_123")
     }
 }
