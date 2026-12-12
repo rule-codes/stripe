@@ -127,12 +127,13 @@ extension Stripe.API.Test.Unit {
         create.metadata = [:]
         create.lineItems = [.init(price: "price_1")]
         create.subscriptionData = .init(metadata: ["account": "7"])
+        create.managedPayments = .init(enabled: true)
         let call = Stripe.API.Call.checkout(.sessions(.create(create, key: nil)))
 
         #expect(
             text(try Stripe.API.router.request(for: call).content)
                 == "mode=subscription&success_url=https%3A%2F%2Fexample.com%2Fthanks&line_items%5B0%5D%5Bprice%5D=price_1"
-                + "&subscription_data%5Bmetadata%5D%5Baccount%5D=7"
+                + "&subscription_data%5Bmetadata%5D%5Baccount%5D=7&managed_payments%5Benabled%5D=true"
         )
         #expect(try Stripe.API.Laws.reads(call))
     }
